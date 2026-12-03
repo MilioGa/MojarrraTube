@@ -1,0 +1,52 @@
+Thread (0x180C):
+  [Native Frames]
+  WindowsBase.il!System.Windows.Threading.Dispatcher.GetMessage(value class System.Windows.Interop.MSG&,int,int32,int32)
+  WindowsBase.il!System.Windows.Threading.Dispatcher.PushFrameImpl(class System.Windows.Threading.DispatcherFrame)
+  PresentationFramework.il!System.Windows.Application.RunDispatcher(class System.Object)
+  PresentationFramework.il!System.Windows.Application.RunInternal(class System.Windows.Window)
+  MojarraTube!MojarraTube.Program.Arrancar(class System.String[])
+  MojarraTube!MojarraTube.Program.Main(class System.String[])
+
+Thread (0x22C0):
+  [Native Frames]
+  System.Private.CoreLib.il!System.Threading.WaitHandle.WaitOneNoCheck(int32)
+  System.Private.CoreLib.il!System.Threading.PortableThreadPool+GateThread.GateThreadStart()
+
+Thread (0xF3C):
+  [Native Frames]
+  System.Private.CoreLib.il!System.Threading.WaitHandle.WaitOneNoCheck(int32)
+  System.Private.CoreLib.il!System.Threading.TimerQueue.TimerThread()
+
+Thread (0xE0C):
+  [Native Frames]
+  System.IO.Pipes.il!Interop+Kernel32.ConnectNamedPipe(class Microsoft.Win32.SafeHandles.SafePipeHandle,int)
+  System.IO.Pipes.il!System.IO.Pipes.NamedPipeServerStream.WaitForConnection()
+  MojarraTube!MojarraTube.Program+<>c__DisplayClass9_0.<Escuchar>b__0()
+
+Thread (0xAE8):
+  [Native Frames]
+  System.Private.CoreLib.il!System.Threading.PortableThreadPool+IOCompletionPoller.Poll()
+
+Thread (0xD28):
+  [Native Frames]
+  System.Private.CoreLib.il!System.Threading.WaitHandle.WaitAnyMultiple(value class System.ReadOnlySpan`1<class Microsoft.Win32.SafeHandles.SafeWaitHandle>,int32)
+  System.Private.CoreLib.il!System.Threading.PortableThreadPool+WaitThread.WaitThreadStart()
+
+Thread (0x224C):
+  [Native Frames]
+  System.Private.CoreLib.il!System.Threading.LowLevelLifoSemaphore.WaitForSignal(int32)
+  System.Private.CoreLib.il!System.Threading.LowLevelLifoSemaphore.Wait(int32,bool)
+  System.Private.CoreLib.il!System.Threading.PortableThreadPool+WorkerThread.WorkerThreadStart()
+
+Thread (0x14A4):
+  [Native Frames]
+  System.Private.CoreLib.il!System.Threading.LowLevelLifoSemaphore.WaitForSignal(int32)
+  System.Private.CoreLib.il!System.Threading.LowLevelLifoSemaphore.Wait(int32,bool)
+  System.Private.CoreLib.il!System.Threading.PortableThreadPool+WorkerThread.WorkerThreadStart()
+
+Thread (0x20F0):
+  [Native Frames]
+  System.Private.CoreLib.il!System.Threading.LowLevelLifoSemaphore.WaitForSignal(int32)
+  System.Private.CoreLib.il!System.Threading.LowLevelLifoSemaphore.Wait(int32,bool)
+  System.Private.CoreLib.il!System.Threading.PortableThreadPool+WorkerThread.WorkerThreadStart()
+

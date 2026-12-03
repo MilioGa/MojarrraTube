@@ -1,0 +1,4 @@
+t=3 s: vivo, ventana=262550 titulo='MojarraTube' responde=True hilos=28 memMB=159
+t=8 s: vivo, ventana=262550 titulo='MojarraTube' responde=True hilos=36 memMB=169
+t=20 s: vivo, ventana=262550 titulo='MojarraTube' responde=True hilos=38 memMB=210
+t=40 s: vivo, ventana=262550 titulo='MojarraTube' responde=True hilos=26 memMB=204

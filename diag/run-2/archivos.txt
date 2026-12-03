@@ -1,0 +1,12 @@
+
+FullName                                                               Length
+--------                                                               ------
+C:\Users\runneradmin\AppData\Local\MojarraTube\cache                   
+C:\Users\runneradmin\AppData\Local\MojarraTube\componentes             
+C:\Users\runneradmin\AppData\Local\MojarraTube\arranque.log            293
+C:\Users\runneradmin\AppData\Local\MojarraTube\cache\img               
+C:\Users\runneradmin\AppData\Local\MojarraTube\componentes\deno.exe    98081568
+C:\Users\runneradmin\AppData\Local\MojarraTube\componentes\ffmpeg.exe  173082624
+C:\Users\runneradmin\AppData\Local\MojarraTube\componentes\ffprobe.exe 172865536
+C:\Users\runneradmin\AppData\Local\MojarraTube\componentes\yt-dlp.exe  23627865
+
