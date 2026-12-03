@@ -29,11 +29,14 @@ jobs:
             $g = [System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
             $bmp.Save("$d/$n.png"); $g.Dispose(); $bmp.Dispose()
           }
+          Add-Type -Name W -Namespace U -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetForegroundWindow(System.IntPtr h); [DllImport("user32.dll")] public static extern bool ShowWindow(System.IntPtr h, int c);'
+          Get-Process | Where-Object { $_.MainWindowHandle -ne 0 -and $_.ProcessName -ne 'MojarraTube' } | ForEach-Object { [U.W]::ShowWindow($_.MainWindowHandle, 6) | Out-Null }
           $p = Start-Process -FilePath "out\MojarraTube.exe" -PassThru
           $r = @()
           foreach ($s in 3, 8, 20, 40) {
             Start-Sleep -Seconds ($s - ($r.Count -gt 0 ? $prev : 0)); $prev = $s
             $p.Refresh()
+            if (-not $p.HasExited -and $p.MainWindowHandle -ne 0) { [U.W]::ShowWindow($p.MainWindowHandle, 3) | Out-Null; [U.W]::SetForegroundWindow($p.MainWindowHandle) | Out-Null; Start-Sleep -Milliseconds 800 }
             $linea = if ($p.HasExited) { "t=$s s: TERMINÓ, código $($p.ExitCode)" } else { "t=$s s: vivo, ventana=$($p.MainWindowHandle) titulo='$($p.MainWindowTitle)' responde=$($p.Responding) hilos=$($p.Threads.Count) memMB=$([int]($p.WorkingSet64/1MB))" }
             $r += $linea; Write-Host $linea
             Foto "pantalla-$s"
@@ -43,6 +46,8 @@ jobs:
           $r | Out-File "$d/estado.txt" -Encoding utf8
           $log = Join-Path $env:LOCALAPPDATA "MojarraTube\errores.log"
           if (Test-Path $log) { Copy-Item $log "$d/errores.log" }
+          $arr = Join-Path $env:LOCALAPPDATA "MojarraTube\arranque.log"
+          if (Test-Path $arr) { Copy-Item $arr "$d/arranque.log" }
           Get-ChildItem (Join-Path $env:LOCALAPPDATA "MojarraTube") -Recurse -Depth 1 -ErrorAction SilentlyContinue | Select-Object FullName, Length | Out-File "$d/archivos.txt" -Encoding utf8
           Get-WinEvent -FilterHashtable @{LogName='Application'; StartTime=(Get-Date).AddMinutes(-10)} -ErrorAction SilentlyContinue |
             Where-Object { $_.ProviderName -in '.NET Runtime','Application Error','Windows Error Reporting' } |
