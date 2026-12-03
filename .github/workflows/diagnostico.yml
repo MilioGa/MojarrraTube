@@ -1,0 +1,62 @@
+name: Diagnóstico en Windows
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['src/**', '.github/workflows/diagnostico.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  probar:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '8.0.x' }
+      - name: Compilar
+        run: dotnet publish src/MojarraTube.csproj -c Release -r win-x64 --self-contained -o out -p:PublishReadyToRun=false
+      - name: Herramientas
+        run: dotnet tool install -g dotnet-stack
+      - name: Abrir la app y revisar
+        shell: pwsh
+        run: |
+          $d = "diag"; New-Item -ItemType Directory -Force $d | Out-Null
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          function Foto($n) {
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            $g = [System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $bmp.Save("$d/$n.png"); $g.Dispose(); $bmp.Dispose()
+          }
+          $p = Start-Process -FilePath "out\MojarraTube.exe" -PassThru
+          $r = @()
+          foreach ($s in 3, 8, 20, 40) {
+            Start-Sleep -Seconds ($s - ($r.Count -gt 0 ? $prev : 0)); $prev = $s
+            $p.Refresh()
+            $linea = if ($p.HasExited) { "t=$s s: TERMINÓ, código $($p.ExitCode)" } else { "t=$s s: vivo, ventana=$($p.MainWindowHandle) titulo='$($p.MainWindowTitle)' responde=$($p.Responding) hilos=$($p.Threads.Count) memMB=$([int]($p.WorkingSet64/1MB))" }
+            $r += $linea; Write-Host $linea
+            Foto "pantalla-$s"
+            if ($p.HasExited) { break }
+          }
+          if (-not $p.HasExited) { dotnet-stack report -p $p.Id 2>&1 | Out-File "$d/pila.txt" -Encoding utf8 }
+          $r | Out-File "$d/estado.txt" -Encoding utf8
+          $log = Join-Path $env:LOCALAPPDATA "MojarraTube\errores.log"
+          if (Test-Path $log) { Copy-Item $log "$d/errores.log" }
+          Get-ChildItem (Join-Path $env:LOCALAPPDATA "MojarraTube") -Recurse -Depth 1 -ErrorAction SilentlyContinue | Select-Object FullName, Length | Out-File "$d/archivos.txt" -Encoding utf8
+          Get-WinEvent -FilterHashtable @{LogName='Application'; StartTime=(Get-Date).AddMinutes(-10)} -ErrorAction SilentlyContinue |
+            Where-Object { $_.ProviderName -in '.NET Runtime','Application Error','Windows Error Reporting' } |
+            ForEach-Object { "[$($_.TimeCreated)] $($_.ProviderName): $($_.Message)`n" } | Out-File "$d/eventos.txt" -Encoding utf8
+          if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
+      - name: Guardar resultados en la rama
+        if: always()
+        shell: pwsh
+        run: |
+          $dest = "diag/run-${{ github.run_number }}"
+          New-Item -ItemType Directory -Force $dest | Out-Null
+          Copy-Item diag/* $dest -ErrorAction SilentlyContinue
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add $dest
+          git commit -m "Diagnóstico ${{ github.run_number }} [skip ci]"
+          git pull --rebase origin ${{ github.ref_name }}
+          git push origin HEAD:${{ github.ref_name }}
