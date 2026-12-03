@@ -24,6 +24,8 @@ public static class Program
     static int Arrancar(string[] args)
     {
         Marca.Iniciar();
+        try { File.WriteAllText(Path.Combine(Marca.DirLocal, "arranque.log"), $"MojarraTube {Marca.Version} · {DateTime.Now:s}\n"); } catch { }
+        Marca.Paso("carpetas listas");
 
         // Una sola ventana: si ya está abierta, le pasa los archivos/enlaces y termina
         using var mutex = new Mutex(true, $"{Marca.Nombre}-{Environment.UserName}", out var primera);
@@ -38,7 +40,10 @@ public static class Program
             try { if (!mutex.WaitOne(5000)) return 0; } catch (AbandonedMutexException) { }
         }
 
+        Marca.Paso("instancia única");
+        Vigilar();
         Almacen.Cargar();
+        Marca.Paso("datos cargados");
         var app = new App();
         app.InitializeComponent();
         MainWindow? ventana = null;
@@ -52,13 +57,37 @@ public static class Program
         };
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Marca.Registrar(e.ExceptionObject);
         TaskScheduler.UnobservedTaskException += (_, e) => { Marca.Registrar(e.Exception); e.SetObserved(); };
+        Marca.Paso("app creada");
         App.AplicarTema(Almacen.Ajustes.Tema);
+        Marca.Paso("tema aplicado");
         ventana = new MainWindow(args);
+        Marca.Paso("ventana creada");
+        ventana.SourceInitialized += (_, _) => Marca.Paso("ventana: identificador creado");
+        ventana.Loaded += (_, _) => Marca.Paso("ventana: cargada");
+        ventana.ContentRendered += (_, _) => { Marca.Paso("ventana: dibujada"); _dibujada = true; };
         App.Ventana = ventana;
         Escuchar(ventana);
         var res = app.Run(ventana);
         Almacen.Escribir();
         return res;
+    }
+
+    static volatile bool _dibujada;
+
+    /// <summary>Si en 25 s la ventana no se dibujó, lo dice en pantalla con el paso donde se quedó.</summary>
+    static void Vigilar()
+    {
+        var t = new Thread(() =>
+        {
+            Thread.Sleep(25000);
+            if (_dibujada) return;
+            var paso = Marca.PasoActual;
+            Marca.Registrar($"La ventana no se dibujó en 25 s. Último paso: {paso}");
+            MessageBox.Show($"MojarraTube se quedó trabado al iniciar.\n\nÚltimo paso: {paso}\n\nDetalle en:\n{Path.Combine(Marca.DirLocal, "arranque.log")}",
+                Marca.Nombre, MessageBoxButton.OK, MessageBoxImage.Warning);
+        }) { IsBackground = true, Name = "Vigilante" };
+        t.SetApartmentState(ApartmentState.STA);
+        t.Start();
     }
 
     /// <summary>Error al arrancar: lo muestra en pantalla (una app sin ventana no avisa de nada).</summary>

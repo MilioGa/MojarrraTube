@@ -30,6 +30,15 @@ public static class Marca
     public static string ArchivoErrores => Path.Combine(DirLocal.Length > 0 ? DirLocal
         : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Nombre), "errores.log");
 
+    /// <summary>Último paso del arranque (para saber dónde se detuvo si la ventana no aparece).</summary>
+    public static volatile string PasoActual = "inicio";
+    static readonly System.Diagnostics.Stopwatch _reloj = System.Diagnostics.Stopwatch.StartNew();
+    public static void Paso(string nombre)
+    {
+        PasoActual = nombre;
+        try { File.AppendAllText(Path.Combine(DirLocal, "arranque.log"), $"{_reloj.ElapsedMilliseconds,6} ms  {nombre}\n"); } catch { }
+    }
+
     public static void Registrar(object? e)
     {
         try
