@@ -1,0 +1,10 @@
+MojarraTube 0.1.2 · 2026-12-03T04:53:23
+     5 ms  carpetas listas
+     8 ms  instancia única
+    18 ms  datos cargados
+   119 ms  app creada
+   119 ms  tema aplicado
+   423 ms  ventana creada
+   687 ms  ventana: cargada
+   709 ms  ventana: identificador creado
+   840 ms  ventana: dibujada
